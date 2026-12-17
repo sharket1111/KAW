@@ -1,0 +1,16 @@
+{
+  "name": "kissword",
+  "version": "1.0.0",
+  "private": true,
+  "description": "여러 명이 함께 하는 온라인 끝말잇기",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test tests/game.test.js",
+    "test:server": "node --test tests/server.test.js"
+  },
+  "devDependencies": {
+    "wrangler": "4.173.1"
+  }
+}

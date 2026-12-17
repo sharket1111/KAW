@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <title>키스워드 | 온라인 끝말잇기</title>
+  <meta name="description" content="최대 8명이 함께 하는 온라인 끝말잇기">
+  <meta name="theme-color" content="#121214">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect y='8' width='16' height='16' rx='4' fill='%236b6b78'/%3E%3Crect x='16' y='8' width='16' height='16' rx='4' fill='%23c22049'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <svg width="0" height="0" class="defs" aria-hidden="true">
+    <symbol id="heart" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 21C5 15.500 2 12 2 8a5.200 5.200 0 0 1 10-2 5.200 5.200 0 0 1 10 2c0 4-3 7.500-10 13z"/>
+    </symbol>
+  </svg>
+
+  <header class="top">
+    <h1 class="logo" aria-label="키스워드"><span aria-hidden="true">키스</span><span aria-hidden="true">워드</span></h1>
+    <p class="net" id="net" role="status"></p>
+    <button type="button" class="text-button" id="rename" hidden>이름 바꾸기</button>
+    <button type="button" class="text-button" id="sound" aria-pressed="true">소리 켜짐</button>
+  </header>
+
+  <!-- 첫 화면 -->
+  <main class="home" id="view-home">
+    <p class="example" aria-hidden="true"><span>키<b>스</b></span><span><b>스</b>피<b>드</b></span><span><b>드</b>라마</span></p>
+    <h2>여럿이 하는 끝말잇기</h2>
+    <form id="name-form" class="stack" novalidate>
+      <label class="field">
+        <span>이름</span>
+        <input id="name" type="text" maxlength="8" autocomplete="nickname" placeholder="최대 8글자">
+      </label>
+      <button type="submit" class="primary" id="enter">시작하기</button>
+    </form>
+    <p class="error" id="home-error" role="alert"></p>
+  </main>
+
+  <div class="layout" id="layout" hidden>
+    <main>
+      <!-- 로비 -->
+      <section id="view-lobby" hidden>
+        <div class="bar">
+          <h2>방 목록</h2>
+          <p class="muted" id="online"></p>
+          <button type="button" class="primary" id="open-create">방 만들기</button>
+        </div>
+        <p class="error" id="lobby-error" role="alert"></p>
+        <ul class="rooms" id="rooms"></ul>
+        <form id="code-form" class="code-form" novalidate>
+          <label class="field">
+            <span>방 코드로 들어가기</span>
+            <input id="code" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="5글자">
+          </label>
+          <button type="submit" class="secondary">들어가기</button>
+        </form>
+      </section>
+
+      <!-- 방 -->
+      <section id="view-room" hidden>
+        <div class="bar">
+          <h2 id="room-title"></h2>
+          <p class="muted" id="room-code"></p>
+          <button type="button" class="secondary" id="copy">초대 링크 복사</button>
+          <button type="button" class="text-button" id="leave">나가기</button>
+        </div>
+
+        <div id="waiting">
+          <ul class="members" id="members"></ul>
+          <fieldset class="settings" id="settings">
+            <legend>규칙</legend>
+            <div class="setting">
+              <span id="seconds-label">제한 시간</span>
+              <div class="choices" role="radiogroup" aria-labelledby="seconds-label">
+                <label><input type="radio" name="seconds" value="10"><span>10초</span></label>
+                <label><input type="radio" name="seconds" value="15" checked><span>15초</span></label>
+                <label><input type="radio" name="seconds" value="30"><span>30초</span></label>
+              </div>
+            </div>
+            <div class="setting">
+              <span id="lives-label">목숨</span>
+              <div class="choices" role="radiogroup" aria-labelledby="lives-label">
+                <label><input type="radio" name="lives" value="1"><span>1개</span></label>
+                <label><input type="radio" name="lives" value="3" checked><span>3개</span></label>
+                <label><input type="radio" name="lives" value="5"><span>5개</span></label>
+              </div>
+            </div>
+            <div class="setting">
+              <span id="killer-label">한방단어</span>
+              <div class="choices" role="radiogroup" aria-labelledby="killer-label">
+                <label><input type="radio" name="killer" value="ban" checked><span>금지</span></label>
+                <label><input type="radio" name="killer" value="allow"><span>허용</span></label>
+              </div>
+            </div>
+          </fieldset>
+          <button type="button" class="primary wide" id="start" disabled></button>
+        </div>
+
+        <div id="game" class="game" hidden>
+          <ul class="players" id="players"></ul>
+          <div class="timer" aria-hidden="true"><div class="timer-left" id="time"></div></div>
+          <div class="prompt">
+            <p class="muted" id="label"></p>
+            <p class="syllable" id="syllable"></p>
+            <p class="note" id="note"></p>
+          </div>
+          <form id="word-form" class="word-form" novalidate>
+            <input id="word" type="text" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-label="단어 입력">
+            <button type="submit" class="primary">내기</button>
+          </form>
+          <p class="status" id="status" role="status"></p>
+          <div class="chain-wrap" id="chain-wrap" tabindex="0" aria-label="지금까지 나온 단어">
+            <ol class="chain" id="chain"></ol>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="chat" aria-label="채팅">
+      <ul class="lines" id="lines" tabindex="0" aria-live="polite" aria-label="채팅 내용"></ul>
+      <form id="chat-form" novalidate>
+        <input id="chat" type="text" maxlength="100" autocomplete="off" enterkeyhint="send" aria-label="채팅 입력" placeholder="채팅">
+        <button type="submit" class="secondary">보내기</button>
+      </form>
+    </aside>
+  </div>
+
+  <dialog id="create-dialog">
+    <form id="create-form" class="stack" novalidate>
+      <h2>방 만들기</h2>
+      <label class="field">
+        <span>방 제목</span>
+        <input id="create-title" type="text" maxlength="20" autocomplete="off">
+      </label>
+      <label class="field">
+        <span>비밀번호 (없으면 누구나 들어와요)</span>
+        <input id="create-password" type="text" maxlength="12" autocomplete="off" spellcheck="false">
+      </label>
+      <label class="field">
+        <span>최대 인원</span>
+        <select id="create-max">
+          <option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option selected>8</option>
+        </select>
+      </label>
+      <button type="submit" class="primary">만들기</button>
+      <button type="button" class="text-button" data-close>취소</button>
+    </form>
+  </dialog>
+
+  <dialog id="password-dialog">
+    <form id="password-form" class="stack" novalidate>
+      <h2>비밀방이에요</h2>
+      <label class="field">
+        <span>비밀번호</span>
+        <input id="password" type="text" maxlength="12" autocomplete="off" spellcheck="false">
+      </label>
+      <p class="error" id="password-error" role="alert"></p>
+      <button type="submit" class="primary">들어가기</button>
+      <button type="button" class="text-button" data-close>취소</button>
+    </form>
+  </dialog>
+
+  <dialog id="result-dialog">
+    <div class="stack">
+      <h2 id="result-title"></h2>
+      <p id="result-reason"></p>
+      <ol class="ranking" id="ranking"></ol>
+      <p class="muted" id="result-stats"></p>
+      <button type="button" class="primary" data-close>확인</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
